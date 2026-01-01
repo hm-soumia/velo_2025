@@ -161,5 +161,5 @@ def run_simulation(
         records.append({"time": t, "mailly": state.mailly, "moulin": state.moulin})
     metrics["final_imbalance"] = state.mailly - state.moulin
     df = pd.DataFrame(records)
-    return df, metrics'''
+    return df,'''
 
