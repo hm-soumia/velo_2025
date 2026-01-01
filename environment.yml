@@ -1,0 +1,28 @@
+name: velo_2025_env
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  # Core Python
+  - python=3.10
+  
+  # Simulation dependencies
+  - numpy=1.24
+  - pandas=2.0
+  - matplotlib=3.7
+  
+  # Parallel computing
+  - mpi4py=3.1
+  - openmpi=4.1  # MPI implementation needed by mpi4py
+  
+  # Development tools
+  - ipython
+  - jupyter
+  - pytest
+  - black
+  - flake8
+  
+  # pip packages (if not available in conda)
+  - pip
+  - pip:
+    - pytest-benchmark

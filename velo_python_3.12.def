@@ -1,0 +1,38 @@
+Bootstrap: docker
+From: python:3.12-slim
+
+%files
+    requirements.txt /app/requirements.txt
+
+%post
+    # Install system dependencies
+    apt-get update && apt-get install -y \
+        gcc \
+        g++ \
+        mpich \
+        && rm -rf /var/lib/apt/lists/*
+    
+    # Install Python packages
+    pip install --no-cache-dir -r /app/requirements.txt
+    
+    # Create app directory
+    mkdir -p /app
+    cd /app
+
+%environment
+    export PYTHONPATH=/app:$PYTHONPATH
+    export LC_ALL=C.UTF-8
+    export LANG=C.UTF-8
+
+%runscript
+    exec python "$@"
+
+%labels
+    Author YourName
+    Version 1.0.0
+    Description "Velo 2025 simulation environment"
+
+%help
+    This is a Singularity container for the velo_2025 project.
+    It contains Python 3.12 with all dependencies for running
+    the bike simulation with parallel computing capabilities.

@@ -1,0 +1,23 @@
+# Python package requirements for velo_2025 project
+# Simulation dependencies
+numpy>=1.24.0
+pandas>=2.0.0
+matplotlib>=3.7.0
+
+# Parallel computing
+mpi4py>=3.1.0
+
+# Profiling and debugging
+ipython>=8.0.0
+jupyter>=1.0.0
+
+# Testing
+pytest>=7.0.0
+pytest-benchmark>=4.0.0
+
+# Code quality
+black>=23.0.0
+flake8>=6.0.0
+
+# Documentation
+sphinx>=7.0.0

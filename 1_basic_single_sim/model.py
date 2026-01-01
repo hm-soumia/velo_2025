@@ -43,7 +43,36 @@ def step(
         - Update the state by moving bikes between stations based on probabilities
     """
     # User tries to go from mailly -> moulin with prob p1
-    pass
+   # pass
+    
+    new_state = State(
+        mailly=state.mailly,
+        moulin=state.moulin,
+        unmet_mailly=state.unmet_mailly,
+        unmet_moulin=state.unmet_moulin
+    )
+    
+    if rng.random() < p1:
+        if new_state.mailly > 0:
+            new_state.mailly -= 1
+            new_state.moulin += 1
+        else:
+            new_state.unmet_mailly += 1
+            metrics['unmet_mailly'] = new_state.unmet_mailly
+    
+    if rng.random() < p2:
+        if new_state.moulin > 0:
+            new_state.moulin -= 1
+            new_state.mailly += 1
+        else:
+            # No bike available at Moulin
+            new_state.unmet_moulin += 1
+            metrics['unmet_moulin'] = new_state.unmet_moulin
+    
+    metrics['mailly'] = new_state.mailly
+    metrics['moulin'] = new_state.moulin
+    
+    return new_state
 
 
 def run_simulation(
@@ -80,4 +109,57 @@ def run_simulation(
         - Record state at each time step for the DataFrame
         - Calculate final imbalance as mailly - moulin
     """
-    pass
+    #pass
+    
+    rng = np.random.default_rng(seed)
+    
+    state = State(mailly=initial_mailly, moulin=initial_moulin)
+   
+    # Initialize metrics 
+    metrics = {
+        'mailly': initial_mailly,
+        'moulin': initial_moulin,
+        'unmet_mailly': 0,
+        'unmet_moulin': 0
+    }
+    
+    # Initialize list to store time series data
+    time_series_data = []
+    
+    # initial state
+    time_series_data.append({
+        'time': 0,
+        'mailly': state.mailly,
+        'moulin': state.moulin
+    })
+    
+    # Run simulation for specified number of steps
+    for t in range(1, steps + 1):
+        state = step(state, p1, p2, rng, metrics)
+        time_series_data.append({
+            'time': t,
+            'mailly': state.mailly,
+            'moulin': state.moulin
+        })
+    
+    final_imbalance = state.mailly - state.moulin
+    metrics['final_imbalance'] = final_imbalance
+    
+    # Convert time series data to DataFrame
+    df = pd.DataFrame(time_series_data)
+    
+    df = df[['time', 'mailly', 'moulin']]
+    
+    return df, metrics
+    '''
+    rng = np.random.default_rng(seed)
+    metrics = {"unmet_mailly": 0, "unmet_moulin": 0}
+    records = [{"time": 0, "mailly": initial_mailly, "moulin": initial_moulin}]
+    state = State(mailly=initial_mailly, moulin=initial_moulin)
+    for t in range(1, steps + 1):
+        state = step(state, p1, p2, rng, metrics)
+        records.append({"time": t, "mailly": state.mailly, "moulin": state.moulin})
+    metrics["final_imbalance"] = state.mailly - state.moulin
+    df = pd.DataFrame(records)
+    return df, metrics'''
+

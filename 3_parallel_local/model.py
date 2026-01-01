@@ -43,7 +43,40 @@ def step(
         - If a station has no bikes available, increment the appropriate unmet demand counter
     """
     # TODO: Implement the step logic including unmet tracking
-    pass
+#    pass
+    mailly = state.mailly
+    moulin = state.moulin
+    unmet_mailly = state.unmet_mailly
+    unmet_moulin = state.unmet_moulin
+
+    #Mailly -> Moulin
+    if rng.random() < p1:
+        if mailly > 0:
+            mailly -= 1
+            moulin += 1
+        else:
+            unmet_mailly += 1
+
+    #Moulin -> Mailly
+    if rng.random() < p2:
+        if moulin > 0:
+            moulin -= 1
+            mailly += 1
+        else:
+            unmet_moulin += 1
+
+    # Track integer metrics 
+    metrics["mailly"] = mailly
+    metrics["moulin"] = moulin
+    metrics["unmet_mailly"] = unmet_mailly
+    metrics["unmet_moulin"] = unmet_moulin
+
+    return State(
+        mailly=mailly,
+        moulin=moulin,
+        unmet_mailly=unmet_mailly,
+        unmet_moulin=unmet_moulin,
+    )
 
 
 def run_simulation(
@@ -78,4 +111,38 @@ def run_simulation(
         - Calculate final imbalance as mailly - moulin
     """
     # TODO: Implement the simulation loop with extended metrics
-    pass
+   # pass
+    rng = np.random.default_rng(seed)
+
+    state = State(mailly=initial_mailly, moulin=initial_moulin)
+
+    metrics: Dict[str, list] = {
+        "mailly": [],
+        "moulin": [],
+        "unmet_mailly": [],
+        "unmet_moulin": [],
+        "final_imbalance": [],
+    }
+
+    def record(s: State) -> None:
+        metrics["mailly"].append(s.mailly)
+        metrics["moulin"].append(s.moulin)
+        metrics["unmet_mailly"].append(s.unmet_mailly)
+        metrics["unmet_moulin"].append(s.unmet_moulin)
+        metrics["final_imbalance"].append(s.mailly - s.moulin)
+
+    # initial state 
+    record(state)
+
+    #record each subsequent step
+    for _ in range(steps):
+        step_metrics: Dict[str, int] = {
+            "mailly": state.mailly,
+            "moulin": state.moulin,
+            "unmet_mailly": state.unmet_mailly,
+            "unmet_moulin": state.unmet_moulin,
+        }
+        state = step(state, p1, p2, rng, step_metrics)
+        record(state)
+
+    return metrics
